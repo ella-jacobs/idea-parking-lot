@@ -37,6 +37,9 @@ h1 {
   display: flex;
   align-items: center;
   gap: 24px;
+  /* On a phone the title and button don't fit side by side; stack them. */
+  flex-wrap: wrap;
+  justify-content: center;
 }
 #junkyard-btn {
   background: #3D2E5C;
@@ -68,6 +71,7 @@ h1 {
   justify-content: center;
   padding: 24px;
   z-index: 11;
+  overflow-y: auto;
 }
 #junkyard-backdrop.open { display: flex; }
 
@@ -86,6 +90,7 @@ h1 {
     0 0 0 8px #FDF6DA,
     0 0 0 12px #1a1a1a,
     0 0 0 16px #3D2E5C;
+  margin: auto;
 }
 #junkyard-modal h2 {
   font-family: 'Press Start 2P', monospace;
@@ -135,6 +140,9 @@ h1 {
   font-size: 18px;
   flex: 1;
   line-height: 1.1;
+  /* Let a very long title wrap, breaking a word only if it can't fit. */
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .junk-restore {
   background: #3AAA6A;
@@ -217,6 +225,8 @@ h1 {
 
 .car {
   cursor: grab;
+  /* A finger on a car drags the car instead of scrolling the page. */
+  touch-action: none;
 }
 .car.dragging { cursor: grabbing; }
 .car:hover .car-body {
@@ -241,6 +251,12 @@ footer {
   letter-spacing: 2px;
   color: #888;
   margin-top: 6px;
+  text-align: center;
+}
+/* The footer only wraps on narrow screens; give its lines room there.
+   (Scoped so the desktop layout stays exactly as it was.) */
+@media (max-width: 760px) {
+  footer { line-height: 1.8; }
 }
 
 /* One-line message above the lot (ideas.md missing or empty, file:// page). */
@@ -262,6 +278,8 @@ footer {
   justify-content: center;
   padding: 24px;
   z-index: 10;
+  /* A popup taller than the window scrolls instead of being cut off. */
+  overflow-y: auto;
 }
 #backdrop.open { display: flex; }
 
@@ -277,6 +295,9 @@ footer {
     0 0 0 8px #FDF6DA,
     0 0 0 12px #1a1a1a,
     0 0 0 16px #3EC1C7;
+  /* Centers like align-items does, but lines up with the top (instead of
+     overflowing above it, out of reach) when the popup is too tall. */
+  margin: auto;
 }
 
 #modal h2 {
@@ -287,6 +308,7 @@ footer {
   margin-bottom: 16px;
   color: #1a1a1a;
   padding-right: 32px;
+  overflow-wrap: break-word;
 }
 
 #modal p {
@@ -298,6 +320,7 @@ footer {
 /* Bodies from ideas.md use \n between lines and \n\n between paragraphs. */
 #modal-body {
   white-space: pre-line;
+  overflow-wrap: break-word;
 }
 /* A popup's heading takes focus when it opens, so screen readers start
    there. It isn't interactive, so it gets no focus ring. */
