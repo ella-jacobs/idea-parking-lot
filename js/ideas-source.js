@@ -4,8 +4,9 @@
  *
  * Role: called once by main.js at startup. It never throws: a missing file,
  * a network failure or a file with no ideas all come back as a `problem`,
- * so the page always draws the lot and shows a message instead of going
- * blank. fetch is passed in so tests/ideas-source.test.js can fake it.
+ * so the page always draws the lot and shows a message (copy.js) instead
+ * of going blank. fetch is passed in so tests/ideas-source.test.js can fake
+ * it.
  */
 
 import { IDEAS_URL } from './config.js';
@@ -49,18 +50,4 @@ export async function loadIdeas(fetchImpl, url = IDEAS_URL) {
 
   const { ideas, warnings } = parseIdeas(text);
   return { ideas, warnings, problem: ideas.length === 0 ? { kind: 'empty' } : null };
-}
-
-/**
- * The line shown above the lot for a load problem. Styled after the
- * original's "// nothing junked yet //" empty-state line.
- *
- * @param {LoadProblem | null} problem
- * @param {string} [url]
- * @returns {string} message, or '' when there is no problem
- */
-export function problemMessage(problem, url = IDEAS_URL) {
-  if (!problem) return '';
-  if (problem.kind === 'empty') return `// no ideas in ${url} yet. add a ### heading for each one //`;
-  return `// couldn't load ${url} (${problem.detail}). serve this folder and reload //`;
 }

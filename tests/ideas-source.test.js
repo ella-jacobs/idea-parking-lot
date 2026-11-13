@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { loadIdeas, problemMessage } from '../js/ideas-source.js';
+import { loadIdeas } from '../js/ideas-source.js';
 
 /** A fetch stand-in that answers every request with the given response. */
 function fakeFetch({ status = 200, body = '', throws = null, textThrows = false } = {}) {
@@ -83,10 +83,4 @@ test('E2: a file with text but no ### headings is "empty", with the parser warni
   const result = await loadIdeas(fetchImpl);
   assert.deepEqual(result.problem, { kind: 'empty' });
   assert.equal(result.warnings.length, 1);
-});
-
-test('problemMessage: one message per problem, none when all is well', () => {
-  assert.equal(problemMessage(null), '');
-  assert.match(problemMessage({ kind: 'empty' }), /ideas\.md/);
-  assert.match(problemMessage({ kind: 'unreachable', detail: 'HTTP 404' }), /HTTP 404/);
 });
