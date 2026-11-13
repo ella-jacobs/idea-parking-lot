@@ -19,7 +19,7 @@ A pixel-art parking lot for ideas that aren't being worked on yet: each idea is 
 
 ## How it works
 
-Plain HTML, CSS and JavaScript ES modules: no framework, no build step, no dependencies. The rules live in small modules that never touch the DOM, so they run under `node --test`; two view classes turn them into SVG and popups.
+Plain HTML, CSS and JavaScript ES modules: no framework, no build step, no dependencies. The rules live in small modules that never touch the DOM, so they run under `node --test`; two view modules turn them into SVG and popups.
 
 ```
 boot    fetch ideas.md ──> parseIdeas() ──> ideas (+ warnings in the console)
@@ -45,7 +45,7 @@ index.html ──> js/main.js
                       └─ js/dialogs.js      IdeaDialog, JunkyardDialog
 ```
 
-The page started as one 1,100-line HTML file (the first commit). The restructure kept its look and behavior: at 1280×800 the lot, an open popup and the junkyard are pixel-for-pixel identical to the original. Ideas are now keyed by plate instead of by position in a list, so editing `ideas.md` doesn't scramble the junkyard. Idea text only ever reaches the page through `textContent`, backed by a strict Content-Security-Policy. [`DESIGN.md`](DESIGN.md) has the design notes, the 21 edge cases the tests were written from, and two bugs in the original that the restructure fixed.
+The page started as a single HTML file of about 1,100 lines (the first commit). The restructure kept its look and behavior: at 1280×800 the lot, an open popup and the junkyard are pixel-for-pixel identical to the original. Ideas are now keyed by plate instead of by position in a list, so editing `ideas.md` doesn't scramble the junkyard. Idea text only ever reaches the page through `textContent`, backed by a strict Content-Security-Policy. [`DESIGN.md`](DESIGN.md) has the design notes, the 21 edge cases the tests were written from, and two bugs in the original that the restructure fixed.
 
 ## Run it
 
