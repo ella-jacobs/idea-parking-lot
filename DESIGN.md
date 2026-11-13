@@ -1,8 +1,9 @@
 # Design notes
 
 How the parking lot is put together, and the edge cases it was designed
-against. These notes were written before the single-file original (the first
-commit) was split into modules, so the tests could pin each case down first.
+against. These notes were first written before the single-file original (the
+first commit) was split into modules, so the tests could pin each case down
+first, and have been kept in step with the code since.
 
 ## What the original does
 
@@ -45,6 +46,7 @@ index.html ──> js/main.js   boot: load ideas.md, parse it, start the app,
                       └─ js/dialogs.js      IdeaDialog, JunkyardDialog (DOM)
 
    js/config.js        every tunable number, the storage key, the palette
+   js/copy.js          page text built in code (messages, the footer count)
    js/log.js           the one console helper
    js/file-warning.js  classic script: explains the blank page on file://
 ```
@@ -181,6 +183,20 @@ Both were reproduced in headless Chrome on the first commit before fixing.
 4. **Hard-coded count.** The footer said "12 IDEAS" as fixed text; it now
    counts the ideas in the file.
 
+### Other changes in behavior
+
+Small, deliberate differences from the original, beyond the fixes above:
+
+- Only the primary mouse button starts a drag. In the original a right-click
+  also opened the popup (along with the browser's context menu).
+- Cars can be dragged by touch (pointer events instead of mouse events), and
+  a drag interrupted by the browser settles the car instead of leaving it
+  stuck to the pointer.
+- Cars are reachable and operable from the keyboard and screen readers (E20).
+- The page has a viewport meta tag, so phones lay it out at their own width
+  (E19), and popups taller than the window scroll.
+- An empty data: favicon stops the `/favicon.ico` 404 the original logged.
+
 ### Behavior kept on purpose
 
 - Car positions aren't saved; a reload, or a restore that widens the lot,
@@ -208,3 +224,54 @@ the original and are kept unchanged:
   under it turns yellow.
 
 Keyboard focus on a car reuses the hover outline, so no new style is needed.
+The popup's heading takes focus on open without a ring, so mouse users see
+exactly what they saw before.
+
+## Manual test checklist
+
+What `node --test` can't reach. Each item was checked in headless Chrome
+during the restructure; repeat them by hand after changing a view, the CSS or
+index.html. Serve the folder (`python3 -m http.server 8000 --bind 127.0.0.1`)
+and open <http://localhost:8000>.
+
+1. **Look unchanged.** At a 1280x800 window with the sample ideas, the lot,
+   an open popup and the open junkyard look exactly like the first commit's
+   page. (Checked by pixel comparison of screenshots: identical.)
+2. **Click vs. drag.** Click a car: its popup opens. Drag a car a little:
+   no popup. Drag one out of its stall, along the aisle and into an empty
+   stall: it parks there and its old stall can be used by another car.
+3. **Crash.** Drive a car on the aisle under a taken stall and pull toward
+   it: the parked car flashes red and the moving car stays on the aisle.
+4. **No passing.** Put two cars on the aisle; neither can drive past the
+   other.
+5. **Release outside.** Drag a car and release far outside the lot and the
+   window: it settles inside the lot.
+6. **Junkyard.** Junk an idea from its popup: the car leaves, the count goes
+   up, other cars stay put. Reorder two junkyard rows by dragging. Bring one
+   back. Reload: the junkyard is as you left it. Junk an idea, then drag
+   another car (the original threw an error here).
+7. **Keyboard.** Tab to the junkyard button, then the cars (each is read as
+   "PLATE: title"). Enter or Space opens a popup with focus on its heading,
+   Tab stays inside, Esc closes and focus returns to the car. Junking from
+   the keyboard leaves focus on the junkyard button.
+8. **Phone.** At 375x667 with touch: the header stacks, there is no sideways
+   scrolling, a finger drags a car without scrolling the page, and a very
+   long idea's popup scrolls to show its top.
+9. **Hostile ideas.md.** Replace `ideas.md` with: a title several hundred
+   characters long ending in a 135-letter word, a 20-letter plate, an `<img onerror>` title, a
+   `<script>` body, a `javascript:` link, two ideas with the same plate, a
+   missing and an invalid color, an empty `###`, and 20 ideas in all. Expect:
+   20 cars on a 10-column lot, markup shown as text with nothing executed,
+   the bad link gone, every plate inside its plate, five console warnings
+   naming lines.
+10. **Missing or empty file.** Empty `ideas.md` (only a `#` heading): the
+    empty lot, "0 IDEAS", and a message. Delete `ideas.md`: the lot plus a
+    message naming HTTP 404.
+11. **Storage.** Set `localStorage['idea-parking-lot:junkyard']` to `{oops`
+    and reload: the page works with an empty junkyard and warns in the
+    console. With site data blocked, junking still works for the session
+    and the junkyard says saving is off.
+12. **Opened from disk.** Double-click `index.html`: a note explains how to
+    serve the folder.
+13. **Console.** On a normal load there are no errors or warnings, including
+    no Content-Security-Policy reports.
