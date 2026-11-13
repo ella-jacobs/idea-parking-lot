@@ -16,7 +16,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Only this site's own files may run or be fetched, plus the two Google
+     Fonts hosts for the pixel fonts. No inline script, plugins, <base>
+     rewriting or form posting. Idea text is already shown with textContent
+     only; this is a second line of defense. data: images are allowed only
+     for the empty favicon below. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Parking Lot</title>
+<!-- No icon file: an empty data URL stops the browser requesting /favicon.ico (a 404 in the console). -->
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
