@@ -204,6 +204,7 @@ export class LotView {
     this.#pointerId = event.pointerId;
   }
 
+  /** Pointer moved: drive the car (only for the pointer that started the drag). */
   #handleMove(event) {
     if (!this.#session || event.pointerId !== this.#pointerId) return;
     const point = this.#toLotPoint(event);
@@ -216,6 +217,7 @@ export class LotView {
     if (crash) this.#flashCrash(crash);
   }
 
+  /** Pointer released: park the car, or open its popup if it was a click. */
   #handleUp(event) {
     if (!this.#session || event.pointerId !== this.#pointerId) return;
     const session = this.#finishDrag();
@@ -224,6 +226,7 @@ export class LotView {
     if (click) this.#onOpen(session.id, this.#carEls.get(session.id), false);
   }
 
+  /** The browser took the pointer away (e.g. a system gesture). */
   #handleCancel(event) {
     if (event.pointerId === this.#pointerId) this.#cancelDrag();
   }

@@ -87,8 +87,11 @@ class Dialog {
 }
 
 export class IdeaDialog extends Dialog {
+  /** @type {HTMLElement} */
   #title;
+  /** @type {HTMLElement} */
   #body;
+  /** @type {HTMLElement} */
   #links;
   /** @type {string|null} id of the idea shown, while open */
   #currentId = null;
@@ -135,6 +138,7 @@ export class IdeaDialog extends Dialog {
     this.show(opener);
   }
 
+  /** Hide the popup and forget which idea it showed. */
   close() {
     super.close();
     this.#currentId = null;
@@ -142,9 +146,13 @@ export class IdeaDialog extends Dialog {
 }
 
 export class JunkyardDialog extends Dialog {
+  /** @type {HTMLUListElement} */
   #list;
+  /** @type {HTMLElement} */
   #empty;
+  /** @type {HTMLElement} */
   #count;
+  /** @type {HTMLElement} */
   #saveOff;
   /** @type {string|null} id of the row being dragged */
   #draggedId = null;
@@ -207,6 +215,7 @@ export class JunkyardDialog extends Dialog {
     });
   }
 
+  /** Remove the yellow drop-target highlight from every row. */
   #clearDropTargets() {
     for (const row of this.#list.querySelectorAll('.drop-target')) row.classList.remove('drop-target');
   }

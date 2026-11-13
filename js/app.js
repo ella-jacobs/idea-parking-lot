@@ -40,6 +40,7 @@ export class ParkingLotApp {
   #ideaDialog;
   /** @type {JunkyardDialog} */
   #junkyardDialog;
+  /** whether the "could not save" warning has been logged (it's only logged once) */
   #saveFailureLogged = false;
 
   /**
