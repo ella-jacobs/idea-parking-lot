@@ -33,9 +33,9 @@
 <p id="status" class="status" role="status" hidden></p>
 <p id="file-warning" class="status" hidden>// this page was opened from a file, so the lot can't load. in this folder run: python3 -m http.server 8000 --bind 127.0.0.1 and open http://localhost:8000 //</p>
 
-<svg id="lot" xmlns="http://www.w3.org/2000/svg">
+<svg id="lot" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Parking lot">
   <!-- Lot background (asphalt, curbs, stall lines, aisle, signs), drawn by js/lot-view.js to fit the column count. -->
-  <g id="lot-bg"></g>
+  <g id="lot-bg" aria-hidden="true"></g>
   <!-- One <g class="car"> per idea that isn't in the junkyard. -->
   <g id="cars"></g>
 </svg>
@@ -45,7 +45,7 @@
 <div id="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div id="modal">
     <button id="close" aria-label="Close">X</button>
-    <h2 id="modal-title"></h2>
+    <h2 id="modal-title" tabindex="-1"></h2>
     <p id="modal-body"></p>
     <div id="modal-links"></div>
     <div id="modal-actions">
@@ -57,7 +57,7 @@
 <div id="junkyard-backdrop" role="dialog" aria-modal="true" aria-labelledby="junkyard-heading">
   <div id="junkyard-modal">
     <button id="junkyard-close" aria-label="Close">X</button>
-    <h2 id="junkyard-heading">JUNKYARD</h2>
+    <h2 id="junkyard-heading" tabindex="-1">JUNKYARD</h2>
     <ul id="junkyard-list"></ul>
     <p id="junkyard-empty">// nothing junked yet //</p>
     <p id="junkyard-save-off" hidden>// saving is off in this browser, so the junkyard resets when you close the tab //</p>

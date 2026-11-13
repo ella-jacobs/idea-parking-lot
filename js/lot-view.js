@@ -9,11 +9,13 @@
  *
  * Idea text reaches the DOM only through textContent (plates via the shape
  * data's `text`), never innerHTML. Pointer events (not mouse events) are
- * used so a car can be dragged with a finger as well as a mouse.
+ * used so a car can be dragged with a finger as well as a mouse. Each car
+ * is also a focusable button: Tab reaches it, Enter or Space opens it.
  */
 
 import { carShapes, lotShapes } from './art.js';
 import { CRASH_FLASH_MS, LOT_HEIGHT } from './config.js';
+import { carLabel } from './copy.js';
 import { DragSession } from './drag.js';
 import { carTransform } from './geometry.js';
 
@@ -46,7 +48,7 @@ export class LotView {
   #lot;
   /** @type {Map<string, import('./ideas-parser.js').Idea>} */
   #ideas;
-  /** @type {(id: string, carEl: SVGGElement) => void} */
+  /** @type {(id: string, carEl: SVGGElement, fromKeyboard: boolean) => void} */
   #onOpen;
   /** @type {Map<string, SVGGElement>} car id -> its <g> */
   #carEls = new Map();
@@ -54,6 +56,8 @@ export class LotView {
   #session = null;
   /** @type {number|null} the pointer that started it; other pointers are ignored */
   #pointerId = null;
+  /** @type {string|null} car last pressed with a pointer, to recognize its click event */
+  #pressedId = null;
 
   /**
    * @param {object} options
@@ -62,7 +66,8 @@ export class LotView {
    * @param {SVGGElement}   options.carsGroup   group for the cars
    * @param {import('./parking-lot.js').ParkingLot} options.lot
    * @param {Map<string, import('./ideas-parser.js').Idea>} options.ideas  by id
-   * @param {(id: string, carEl: SVGGElement) => void} options.onOpen  a car was clicked
+   * @param {(id: string, carEl: SVGGElement, fromKeyboard: boolean) => void} options.onOpen
+   *   a car was clicked, or activated from the keyboard or a screen reader
    */
   constructor({ svg, background, carsGroup, lot, ideas, onOpen }) {
     this.#svg = svg;
@@ -107,8 +112,14 @@ export class LotView {
     const g = document.createElementNS(SVG_NS, 'g');
     g.setAttribute('class', 'car');
     g.dataset.id = id;
+    // A keyboard-reachable button named "PLATE: title" for screen readers.
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', carLabel(idea));
     appendShapes(g, carShapes(idea.color, idea.plate));
     g.addEventListener('pointerdown', (e) => this.#handleDown(e, id));
+    g.addEventListener('keydown', (e) => this.#handleKey(e, id, g));
+    g.addEventListener('click', (e) => this.#handleClick(e, id, g));
     this.#carEls.set(id, g);
     this.#carsGroup.appendChild(g);
     this.#position(id);
@@ -163,8 +174,27 @@ export class LotView {
     return { x: point.x, y: point.y };
   }
 
+  /** Enter or Space on a focused car opens its popup, like a click. */
+  #handleKey(event, id, carEl) {
+    if ((event.key !== 'Enter' && event.key !== ' ') || event.repeat || this.#session) return;
+    event.preventDefault(); // Space would otherwise scroll the page
+    this.#onOpen(id, carEl, true);
+  }
+
+  /**
+   * Screen readers activate a role="button" with a bare click event and no
+   * pointer press, so open on those. A click that ends a real press is
+   * ignored: pointerup already handled it (and a drag must not open it).
+   */
+  #handleClick(event, id, carEl) {
+    const fromPointer = Boolean(event.pointerType) || this.#pressedId === id;
+    this.#pressedId = null;
+    if (!fromPointer) this.#onOpen(id, carEl, true);
+  }
+
   /** Press on a car: start a drag session (it may turn out to be a click). */
   #handleDown(event, id) {
+    this.#pressedId = id;
     if (!event.isPrimary || event.button !== 0 || this.#session) return;
     const point = this.#toLotPoint(event);
     if (!point) return;
@@ -191,7 +221,7 @@ export class LotView {
     const session = this.#finishDrag();
     const { click } = session.end();
     this.#position(session.id);
-    if (click) this.#onOpen(session.id, this.#carEls.get(session.id));
+    if (click) this.#onOpen(session.id, this.#carEls.get(session.id), false);
   }
 
   #handleCancel(event) {

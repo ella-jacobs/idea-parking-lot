@@ -31,9 +31,23 @@ function byId(id) {
   return el;
 }
 
+/**
+ * Look up the first element matching a selector that index.html must contain.
+ *
+ * @param {string} selector
+ * @returns {HTMLElement}
+ * @throws {Error} if nothing matches
+ */
+function bySelector(selector) {
+  const el = document.querySelector(selector);
+  if (!el) throw new Error(`index.html has no ${selector}`);
+  return el;
+}
+
 /** @returns {import('./app.js').PageElements} */
 function findElements() {
   return {
+    pageContent: [bySelector('.header-row'), byId('status'), byId('file-warning'), byId('lot'), bySelector('footer')],
     lot: byId('lot'),
     lotBackground: byId('lot-bg'),
     cars: byId('cars'),
@@ -49,6 +63,7 @@ function findElements() {
     junkyard: {
       backdrop: byId('junkyard-backdrop'),
       closeButton: byId('junkyard-close'),
+      heading: byId('junkyard-heading'),
       openButton: byId('junkyard-btn'),
       count: byId('junkyard-count'),
       list: byId('junkyard-list'),

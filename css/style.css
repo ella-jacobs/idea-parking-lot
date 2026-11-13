@@ -223,6 +223,13 @@ h1 {
   stroke: #FDF6DA;
   stroke-width: 1.5;
 }
+/* Keyboard focus on a car reuses the hover outline instead of the
+   browser's rectangle, so no new color or shape is introduced. */
+.car:focus { outline: none; }
+.car:focus-visible .car-body {
+  stroke: #FDF6DA;
+  stroke-width: 1.5;
+}
 .car.crash .car-body {
   stroke: #E3001B;
   stroke-width: 3;
@@ -291,6 +298,12 @@ footer {
 /* Bodies from ideas.md use \n between lines and \n\n between paragraphs. */
 #modal-body {
   white-space: pre-line;
+}
+/* A popup's heading takes focus when it opens, so screen readers start
+   there. It isn't interactive, so it gets no focus ring. */
+#modal h2:focus,
+#junkyard-modal h2:focus {
+  outline: none;
 }
 
 #modal-links {

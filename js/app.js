@@ -20,6 +20,7 @@ import { ParkingLot } from './parking-lot.js';
  * @property {SVGGElement}   lotBackground
  * @property {SVGGElement}   cars
  * @property {HTMLElement}   ideaCount
+ * @property {Element[]}     pageContent  everything outside the popups (made inert behind them)
  * @property {object} idea      elements for IdeaDialog (see dialogs.js)
  * @property {object} junkyard  elements for JunkyardDialog (see dialogs.js)
  */
@@ -54,18 +55,21 @@ export class ParkingLotApp {
     this.#store = store;
 
     this.#lot = new ParkingLot(this.#ideas.keys());
-    this.#ideaDialog = new IdeaDialog(elements.idea, (id) => this.archive(id));
+    // After "send to junkyard" the car is gone, so focus goes to the junkyard button.
+    const focus = { background: elements.pageContent, fallbackFocus: elements.junkyard.openButton };
+    this.#ideaDialog = new IdeaDialog(elements.idea, (id) => this.archive(id), focus);
     this.#junkyardDialog = new JunkyardDialog(elements.junkyard, {
       onRestore: (id) => this.restore(id),
       onReorder: (id, targetId) => this.reorder(id, targetId),
-    });
+    }, focus);
     this.#lotView = new LotView({
       svg: elements.lot,
       background: elements.lotBackground,
       carsGroup: elements.cars,
       lot: this.#lot,
       ideas: this.#ideas,
-      onOpen: (id) => this.#ideaDialog.open(this.#ideas.get(id)),
+      // Focus goes back to the car only for keyboard users; a mouse click leaves it alone.
+      onOpen: (id, carEl, fromKeyboard) => this.#ideaDialog.open(this.#ideas.get(id), fromKeyboard ? carEl : null),
     });
 
     elements.ideaCount.textContent = ideaCountLabel(this.#ideas.size);
