@@ -1,0 +1,317 @@
+/*
+ * style.css — all styling for the parking lot page.
+ *
+ * Role: the retro look from the original single-file page, moved here
+ * unchanged: Press Start 2P for labels and buttons, VT323 for body text,
+ * cream (#FDF6DA) on near-black, teal (#3EC1C7) and Haribo accents, hard
+ * pixel shadows built from stacked box-shadows, crisp (pixelated) SVG
+ * rendering. There are no transitions or animations; the only effects are
+ * hover colors, the drag cursor, the junkyard row states and the 250 ms
+ * crash flash, all from the original.
+ *
+ * Loaded by index.html. The lot itself is SVG drawn by the page's script,
+ * which sets its colors as SVG attributes.
+ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #111; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Press Start 2P', monospace;
+  color: #FDF6DA;
+  padding: 24px 16px;
+  gap: 14px;
+}
+
+h1 {
+  font-size: 18px;
+  letter-spacing: 3px;
+  text-shadow: 3px 3px 0 #3EC1C7;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+#junkyard-btn {
+  background: #3D2E5C;
+  color: #FDF6DA;
+  border: 3px solid #FDF6DA;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  padding: 10px 14px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #111;
+}
+#junkyard-btn:hover { background: #5E4B8A; }
+#junkyard-count {
+  background: #E3001B;
+  color: #FDF6DA;
+  padding: 2px 5px;
+  margin-left: 6px;
+  font-size: 7px;
+}
+
+/* Junkyard modal */
+#junkyard-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 11;
+}
+#junkyard-backdrop.open { display: flex; }
+
+#junkyard-modal {
+  background: #FDF6DA;
+  color: #1a1a1a;
+  padding: 26px 28px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 80vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 0 0 4px #1a1a1a,
+    0 0 0 8px #FDF6DA,
+    0 0 0 12px #1a1a1a,
+    0 0 0 16px #3D2E5C;
+}
+#junkyard-modal h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+  padding-right: 32px;
+}
+#junkyard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+.junk-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px dashed #1a1a1a;
+  margin-bottom: 6px;
+  cursor: grab;
+  background: #f3e9b8;
+  user-select: none;
+}
+.junk-item.dragging { opacity: 0.35; }
+.junk-item.drop-target { background: #ffe28a; }
+.junk-handle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: #555;
+  cursor: grab;
+}
+.junk-plate {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  background: #1a1a1a;
+  color: #FDF6DA;
+  padding: 4px 6px;
+  letter-spacing: 1px;
+  min-width: 50px;
+  text-align: center;
+}
+.junk-title {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  flex: 1;
+  line-height: 1.1;
+}
+.junk-restore {
+  background: #3AAA6A;
+  color: #FDF6DA;
+  border: 2px solid #1a1a1a;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  letter-spacing: 1px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.junk-restore:hover { background: #4cc680; }
+#junkyard-empty {
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: #777;
+  text-align: center;
+  padding: 30px 0;
+}
+#junkyard-close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  background: #E3001B;
+  color: #FDF6DA;
+  border: none;
+  width: 36px;
+  height: 36px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  box-shadow:
+    0 0 0 4px #1a1a1a,
+    0 0 0 8px #FDF6DA,
+    0 0 0 12px #1a1a1a;
+}
+
+/* Archive action in the regular idea modal */
+#modal-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+#archive-btn {
+  background: transparent;
+  border: 2px dashed #888;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: #888;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+#archive-btn:hover {
+  color: #E3001B;
+  border-color: #E3001B;
+}
+
+#lot {
+  width: 100%;
+  max-width: 1200px;
+  /* aspect-ratio set dynamically by JS based on lot width */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  shape-rendering: crispEdges;
+  background: #2a2a2a;
+  border: 4px solid #FDF6DA;
+  box-shadow: 0 0 0 4px #111, 0 0 0 8px #3EC1C7;
+}
+
+.car {
+  cursor: grab;
+}
+.car.dragging { cursor: grabbing; }
+.car:hover .car-body {
+  stroke: #FDF6DA;
+  stroke-width: 1.5;
+}
+.car.crash .car-body {
+  stroke: #E3001B;
+  stroke-width: 3;
+  filter: brightness(1.8);
+}
+
+footer {
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: #888;
+  margin-top: 6px;
+}
+
+/* Modal */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 10;
+}
+#backdrop.open { display: flex; }
+
+#modal {
+  background: #FDF6DA;
+  color: #1a1a1a;
+  padding: 26px 28px 24px;
+  max-width: 540px;
+  width: 100%;
+  position: relative;
+  box-shadow:
+    0 0 0 4px #1a1a1a,
+    0 0 0 8px #FDF6DA,
+    0 0 0 12px #1a1a1a,
+    0 0 0 16px #3EC1C7;
+}
+
+#modal h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  color: #1a1a1a;
+  padding-right: 32px;
+}
+
+#modal p {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 21px;
+  line-height: 1.35;
+  color: #1a1a1a;
+}
+
+#modal-links {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 2px dashed #1a1a1a;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+#modal-links:empty {
+  display: none;
+}
+#modal-links a {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#modal-links a:hover {
+  color: #E3001B;
+}
+
+#close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  background: #E3001B;
+  color: #FDF6DA;
+  border: none;
+  width: 36px;
+  height: 36px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  box-shadow:
+    0 0 0 4px #1a1a1a,
+    0 0 0 8px #FDF6DA,
+    0 0 0 12px #1a1a1a;
+}
+#close:hover { background: #ff2a40; }
