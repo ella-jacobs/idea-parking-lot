@@ -84,6 +84,21 @@ export const ROW_TOLERANCE = 5;
 export const AISLE_TOLERANCE = 2;
 
 /**
+ * A car on the aisle must be within this many units of a column's center
+ * (in practice: snapped to it by COL_SNAP) before it can turn into a stall.
+ */
+export const ALIGN_TOLERANCE = 2;
+
+/**
+ * Where the search for a free aisle spot starts, measured from AISLE_X_MIN.
+ * Only used if every stall is taken, which the growing lot should prevent.
+ */
+export const AISLE_PARK_OFFSET = 30;
+
+/** How many gaps the aisle search tries before giving up and overlapping. */
+export const AISLE_PARK_TRIES = 30;
+
+/**
  * Starting stalls for the first 12 ideas, in file order, kept from the
  * original layout: top row columns 0-3, bottom row 0-3, then columns 4 and
  * 5 top and bottom. Ideas after the 12th take the first free stall.
