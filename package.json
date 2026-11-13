@@ -1,0 +1,14 @@
+{
+  "name": "idea-parking-lot",
+  "version": "1.0.0",
+  "description": "A pixel-art parking lot where each idea you're not working on yet is a car.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
